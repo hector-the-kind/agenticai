@@ -1,58 +1,86 @@
-# <a href="https://hf.co/learn/agents-course" target="_blank">The Hugging Face Agents Course</a>
+Here is a comprehensive `README.md` for your Week 1 project. It documents exactly what you built: a raw, zero-framework AI agent that connects a local LLM to Python tools.
 
-If you like the course, **don't hesitate to ⭐ star this repository**. This helps us to **make the course more visible 🤗**.
+You can save this as `README.md` in your project folder.
 
-<img src="https://huggingface.co/datasets/agents-course/course-images/resolve/main/en/communication/please_star.gif" alt="Star the repo" />
+-----
 
-## Content
+````markdown
+# 🤖 Agentic AI Week 1: The Raw Agent Loop
 
-The course is divided into 4 units. These will take you from **the basics of agents to a final assignment with a benchmark**.
+This repository contains the code for **Week 1** of learning Agentic AI. The goal of this project was to demystify "Agents" by building one from scratch in Python, without relying on high-level frameworks like LangChain or CrewAI.
 
-Sign up here (it's free) 👉 <a href="https://bit.ly/hf-learn-agents" target="_blank">https://bit.ly/hf-learn-agents</a>
+It implements a manual **"Brain-Hand-Nervous System"** architecture where an LLM decides which Python function to call based on user input.
 
-You can access the course here 👉 <a href="https://hf.co/learn/agents-course" target="_blank">https://hf.co/learn/agents-course</a>
+## 🎯 What This Agent Does
+This agent is a **Multi-Tool Router**. It listens to natural language and routes the request to one of three "lanes":
+1.  **Calculator Tool:** Solves mathematical expressions (e.g., "55 * 12").
+2.  **Stock Market Tool:** Fetches live BSE/NSE stock prices using `yfinance`.
+3.  **Chat Mode:** Handles general conversation when no tools are needed.
 
-| Unit    | Topic                                                                                                          | Description                                                                                                                            |
-|---------|----------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| 0       | [Welcome to the Course](https://huggingface.co/learn/agents-course/en/unit0/introduction)                      | Welcome, guidelines, necessary tools, and course overview.                                                                             |
-| 1       | [Introduction to Agents](https://huggingface.co/learn/agents-course/en/unit1/introduction)                     | Definition of agents, LLMs, model family tree, and special tokens.                                                                     |
-| 1 Bonus | [Fine-tuning an LLM for Function-calling](https://huggingface.co/learn/agents-course/bonus-unit1/introduction) | Learn how to fine-tune an LLM for Function-Calling                                                                                     |
-| 2       | [Frameworks for AI Agents](https://huggingface.co/learn/agents-course/unit2/introduction)                      | Overview of `smolagents`, `LangGraph` and `LlamaIndex`.                                                                                |
-| 2.1     | [The Smolagents Framework](https://huggingface.co/learn/agents-course/unit2/smolagents/introduction)           | Learn how to build effective agents using the `smolagents` library, a lightweight framework for creating capable AI agents.            |
-| 2.2     | [The LlamaIndex Framework](https://huggingface.co/learn/agents-course/unit2/llama-index/introduction)          | Learn how to build LLM-powered agents over your data using indexes and workflows using the `LlamaIndex` toolkit.                       |
-| 2.3     | [The LangGraph Framework](https://huggingface.co/learn/agents-course/unit2/langgraph/introduction)             | Learn how to build production-ready applications using the `LangGraph` framework giving you control tools over the flow of your agent. |
-| 2 Bonus | [Observability and Evaluation](https://huggingface.co/learn/agents-course/bonus-unit2/introduction)            | Learn how to trace and evaluate your agents.                                                                                           |
-| 3       | [Use Case for Agentic RAG](https://huggingface.co/learn/agents-course/unit3/agentic-rag/introduction)          | Learn how to use Agentic RAG to help agents respond to different use cases using various frameworks.                                                                   |
-| 4       | [Final Project - Create, Test and Certify Your Agent](https://huggingface.co/learn/agents-course/unit4/introduction)          | Automated evaluation of agents and leaderboard with student results.                                                                   |
-| 3 Bonus | [Agents in Games with Pokemon](https://huggingface.co/learn/agents-course/bonus-unit3/introduction)            | Explore the exciting intersection of AI Agents and games.        |
-                                                                                   
-## Prerequisites
+## 🛠️ Tech Stack & Prerequisites
+* **Python 3.10+**
+* **LM Studio:** Running a local LLM server (mimicking OpenAI API).
+* **Model Used:** Llama 3.2 3B Instruct (Recommended for speed/logic balance).
+* **Libraries:**
+    * `openai` (To communicate with the local server).
+    * `yfinance` (To fetch live stock data).
 
-- Basic knowledge of Python
-- Basic knowledge of LLMs
+## 🚀 Installation & Setup
 
-## Contribution Guidelines
+### 1. Set up the "Local Brain"
+1.  Download and install **LM Studio**.
+2.  Search for and download `Llama 3.2 3B Instruct`.
+3.  Go to the **Local Server** tab.
+4.  Start the server (ensure it is running on `http://localhost:1234`).
 
-If you want to contribute to this course, you're welcome to do so. Feel free to open an issue or join the discussion in the [Discord](https://discord.gg/UrrTSsSyjb). For specific contributions, here are some guidelines:
+### 2. Install Python Dependencies
+Open your terminal and run:
+```bash
+pip install openai yfinance
+````
 
-### Small typo and grammar fixes
+### 3\. Run the Agent
 
-If you find a small typo or grammar mistake, please fix it yourself and submit a pull request. This is very helpful for students.
+```bash
+python agent.py
+```
 
-### New unit
+## 🧠 How It Works (The Logic)
 
-If you want to add a new unit, **please create an issue in the repository, describe the unit, and why it should be added**. We will discuss it and if it's a good addition, we can collaborate on it.
+This project avoids "magic" code. The logic flow is explicitly written in `agent.py`:
 
-## Citing the project
+1.  **System Instruction (The Job Description):**
+    We force the LLM to output **JSON only**. We give it specific schemas for when it wants to calculate, check stocks, or chat.
 
-To cite this repository in publications:
+2.  **The Nervous System (Parsing):**
+    The script captures the LLM's raw text response and uses `json.loads()` to convert it into a Python dictionary.
 
-```bibtex
-@misc{agents-course,
-  author = {Burtenshaw, Ben and Thomas, Joffrey and Simonini, Thomas and Paniego, Sergio},
-  title = {The Hugging Face Agents Course},
-  year = {2025},
-  howpublished = {\url{https://github.com/huggingface/agents-course}},
-  note = {GitHub repository},
-}
+3.  **The Routing Layer:**
+    A simple `if/elif` block checks the `tool` key in the JSON:
+
+      * If `tool == "calculator"` → Run `eval()`.
+      * If `tool == "stock_price"` → Run `yfinance`.
+      * If `tool == "none"` → Print the reply.
+
+## 🧪 Example Usage
+
+Once the script is running, try these inputs:
+
+| Intent | Input Query | Agent Action |
+| :--- | :--- | :--- |
+| **Math** | "Calculate 150 divided by 5." | Extracts "150/5", calculates result, prints `30.0`. |
+| **Stocks** | "What is the price of TATAMOTORS.NS?" | Calls Yahoo Finance API, returns live INR price. |
+| **Chat** | "What is your purpose?" | Returns a text response explaining it is an AI assistant. |
+
+## ⚠️ Important Notes
+
+  * **JSON Fragility:** Since we are parsing raw text, the model *must* output valid JSON. We use `temperature=0` to make the model as deterministic as possible to prevent syntax errors.
+  * **Stock Tickers:** For Indian stocks, you often need the `.NS` (NSE) or `.BO` (BSE) suffix (e.g., `RELIANCE.NS`) for `yfinance` to find them.
+
+## 🔜 What's Next (Week 2)
+
+The manual `if/elif` loop is great for understanding, but hard to scale.
+**Week 2** involves moving to **CrewAI**, where we will build a team of agents (Researcher + Analyst) that can collaborate and pass information automatically.
+
+```
 ```
