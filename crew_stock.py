@@ -5,7 +5,7 @@ import yfinance as yf
 from langchain_community.tools import DuckDuckGoSearchRun
 
 # 1. CONFIGURATION
-os.environ["GEMINI_API_KEY"] = "AIzaSyBb6fbhFjXuz4ME-vcFY6THx1uwf2DKtVc" # <--- Ensure this is set!
+os.environ["GEMINI_API_KEY"] = "GEMINI_API_KEY" # <--- Ensure this is set!
 
 llm = LLM(
     model="gemini/gemini-2.0-flash",
