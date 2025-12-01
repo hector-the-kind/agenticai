@@ -1,75 +1,98 @@
 import os
-from crewai import Agent, Task, Crew, Process
-from crewai.tools import tool
-from langchain_openai import ChatOpenAI
+from crewai import Agent, Task, Crew, Process, LLM
+from crewai.tools import BaseTool, tool
 import yfinance as yf
+from langchain_community.tools import DuckDuckGoSearchRun
 
-# 1. SETUP LOCAL LLM
-# This tells CrewAI to talk to your running LM Studio server
-llm = ChatOpenAI(
-    model="local-model", # Name doesn't matter for local
-    base_url="http://localhost:1234/v1",
-    api_key="lm-studio"
+# 1. CONFIGURATION
+os.environ["GEMINI_API_KEY"] = "AIzaSyBb6fbhFjXuz4ME-vcFY6THx1uwf2DKtVc" # <--- Ensure this is set!
+
+llm = LLM(
+    model="gemini/gemini-2.0-flash",
+    temperature=0.7
 )
 
 # 2. DEFINE TOOLS
-@tool("Stock Price Fetcher")
-def get_stock_price(ticker: str):
-    """
-    Useful to get the stock price of a specific company.
-    The input should be a ticker symbol (e.g. TATAMOTORS.NS, AAPL).
-    """
-    try:
-        stock = yf.Ticker(ticker)
-        price = stock.history(period="1d")['Close'].iloc[-1]
-        return f"{price:.2f}"
-    except Exception as e:
-        return f"Error: {str(e)}"
 
+# Tool A: The Market Data (Your robust version)
+class StockPriceTool(BaseTool):
+    name: str = "Stock Price Fetcher"
+    description: str = "Useful to get the stock price. Input: Ticker symbol (e.g. TATAMOTORS.NS)."
+
+    def _run(self, ticker: str) -> str:
+        try:
+            ticker = ticker.strip("'").strip('"').upper()
+            if not ticker.endswith(".NS") and not ticker.endswith(".BO") and not ticker.isalpha():
+                ticker += ".NS"
+            
+            stock = yf.Ticker(ticker)
+            history = stock.history(period="1mo")
+            
+            if history.empty:
+                if ticker.endswith(".NS"):
+                    return self._run(ticker.replace(".NS", ".BO"))
+                return f"Could not find data for {ticker}."
+            
+            price = history['Close'].iloc[-1]
+            last_date = history.index[-1].strftime('%Y-%m-%d')
+            return f"{ticker} price: {price:.2f} INR (Date: {last_date})"
+        except Exception as e:
+            return f"Error: {str(e)}"
+
+# Tool B: The News Search (New!)
+@tool("News Search")
+def news_search_tool(query: str):
+    """Useful to find the latest news about a company. Input: A search query."""
+    search = DuckDuckGoSearchRun()
+    return search.run(query)
+
+# Instantiate tools
+price_tool = StockPriceTool()
+# news_tool is already instantiated by the @tool decorator
 
 # 3. DEFINE AGENTS
+# The Researcher now has TWO tools: Price AND News
 researcher = Agent(
     role='Senior Stock Researcher',
-    goal='Find the current stock price of Indian companies',
-    backstory='You are an expert at finding financial data on the NSE and BSE. You are precise and only care about the numbers.',
-    verbose=True, # This lets us see the agent "thinking" in the terminal
+    goal='Find the current stock price and LATEST news reasons for the movement.',
+    backstory='You are a market expert. You find the number first, then search for news to explain why it moved.',
+    verbose=True,
     memory=False,
-    tools=[get_stock_price], # Give him the tool!
+    tools=[price_tool, news_search_tool], # <--- POWER UP!
     llm=llm,
     allow_delegation=False
 )
 
 writer = Agent(
     role='Financial Analyst',
-    goal='Write a one-sentence summary of the stock performance',
-    backstory='You summarize financial data for busy investors. You are concise.',
+    goal='Write a paragraph analyzing the stock.',
+    backstory='You write for investors. Combine the price data with the news to give a "Buy/Sell" vibe.',
     verbose=True,
     memory=False,
-    llm=llm, # This agent doesn't need the tool, he just needs the Researcher's output
+    llm=llm,
     allow_delegation=False
 )
 
 # 4. DEFINE TASKS
-# Task 1: Get the data
+# We make the task slightly more complex
 task_research = Task(
-    description='Find the current stock price of Tata Motors (TATAMOTORS.NS).',
-    expected_output='The numerical value of the stock price.',
+    description='1. Find the stock price of Tata Motors (TATAMOTORS.NS). \n2. Find the top 2 latest news headlines about Tata Motors. \n3. Return both.',
+    expected_output='Price data and News summary.',
     agent=researcher
 )
 
-# Task 2: Write the report
 task_analysis = Task(
-    description='Write a brief summary stating the stock price found by the researcher.',
-    expected_output='A clean sentence like: "Tata Motors is currently trading at X INR."',
+    description='Write a market update. Start with the price, then explain the news context.',
+    expected_output='A 3-sentence market briefing.',
     agent=writer,
-    context=[task_research] # This creates the dependency! Writer waits for Researcher.
+    context=[task_research]
 )
 
 # 5. ASSEMBLE CREW
 my_crew = Crew(
     agents=[researcher, writer],
     tasks=[task_research, task_analysis],
-    process=Process.sequential # Run tasks in order (1 -> 2)
+    process=Process.sequential
 )
 
 print("Crew is starting work...")
