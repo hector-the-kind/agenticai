@@ -1,86 +1,122 @@
-Here is a comprehensive `README.md` for your Week 1 project. It documents exactly what you built: a raw, zero-framework AI agent that connects a local LLM to Python tools.
+Here is a unified `README.md` that documents your journey from a raw Python loop to a sophisticated Multi-Agent Crew.
 
-You can save this as `README.md` in your project folder.
+You can save this file in the root of your project folder.
 
 -----
 
 ````markdown
-# 🤖 Agentic AI Week 1: The Raw Agent Loop
+# 🚀 Zero to Agentic AI: A 2-Week Journey
 
-This repository contains the code for **Week 1** of learning Agentic AI. The goal of this project was to demystify "Agents" by building one from scratch in Python, without relying on high-level frameworks like LangChain or CrewAI.
+This repository documents a progressive learning path into **Agentic AI**. It contains the code and logic for building AI agents that can reason, use tools, and collaborate—starting from raw Python logic and evolving into an industry-standard multi-agent framework.
 
-It implements a manual **"Brain-Hand-Nervous System"** architecture where an LLM decides which Python function to call based on user input.
+## 📚 Project Overview
 
-## 🎯 What This Agent Does
-This agent is a **Multi-Tool Router**. It listens to natural language and routes the request to one of three "lanes":
-1.  **Calculator Tool:** Solves mathematical expressions (e.g., "55 * 12").
-2.  **Stock Market Tool:** Fetches live BSE/NSE stock prices using `yfinance`.
-3.  **Chat Mode:** Handles general conversation when no tools are needed.
+| Module | Focus | Architecture | Key Technologies |
+| :--- | :--- | :--- | :--- |
+| **Week 1** | **The Raw Loop** | Single-Agent Router (Brain-Hand-Nervous System) | Python, `json`, `yfinance`, Local LLM (Llama 3) |
+| **Week 2** | **The Crew** | Multi-Agent Orchestration (Researcher + Analyst) | **CrewAI**, Google Gemini 2.0, `duckduckgo-search` |
 
-## 🛠️ Tech Stack & Prerequisites
-* **Python 3.10+**
-* **LM Studio:** Running a local LLM server (mimicking OpenAI API).
-* **Model Used:** Llama 3.2 3B Instruct (Recommended for speed/logic balance).
-* **Libraries:**
-    * `openai` (To communicate with the local server).
-    * `yfinance` (To fetch live stock data).
+---
 
-## 🚀 Installation & Setup
+## 🏗️ Week 1: The "Hello World" of Agents
+**Goal:** Demystify Agentic AI by building a "Router Agent" from scratch without frameworks.
 
-### 1. Set up the "Local Brain"
-1.  Download and install **LM Studio**.
-2.  Search for and download `Llama 3.2 3B Instruct`.
-3.  Go to the **Local Server** tab.
-4.  Start the server (ensure it is running on `http://localhost:1234`).
+### How It Works
+We implemented a manual **ReAct Loop** (Reason -> Act) where the LLM outputs JSON decisions.
+1.  **The Nervous System:** A Python script listens to the user and parses JSON responses.
+2.  **The Router:** If the LLM asks for `"tool": "calculator"`, the script runs `eval()`. If it asks for `"tool": "stock_price"`, it runs `yfinance`.
+3.  **The Brain:** Originally powered by a local Llama 3.2 model (via LM Studio).
 
-### 2. Install Python Dependencies
-Open your terminal and run:
+### Key Files
+* `agent.py` - The complete, standalone script containing the system prompt, tool logic, and execution loop.
+
+---
+
+## 🤖 Week 2: The CrewAI System
+**Goal:** Build a "Financial Research Team" using a professional framework and a cloud-based Brain.
+
+### How It Works
+We moved to **CrewAI** to orchestrate a team of two specialized agents who pass tasks to each other.
+1.  **The Researcher:**
+    * **Role:** Finds hard data.
+    * **Tools:**
+        * `StockPriceTool` (Custom resilient Python tool for NSE/BSE data).
+        * `NewsSearchTool` (DuckDuckGo search for context).
+    * **Logic:** Autonomously decides to fetch price *first*, then search for news *second*.
+2.  **The Analyst:**
+    * **Role:** Synthesizes the Researcher's raw data into a professional summary.
+    * **Tools:** None (Pure reasoning agent).
+
+### Key Files
+* `crew_gemini.py` - The main entry point. Defines agents, tools, tasks, and the Gemini 2.0 Flash configuration.
+
+---
+
+## ⚡ Installation & Setup
+
+### 1. Prerequisites
+* Python 3.10+
+* A Google Cloud API Key (for Gemini)
+
+### 2. Install Dependencies
 ```bash
-pip install openai yfinance
+# Core framework and Google connector
+pip install crewai "crewai[google-genai]"
+
+# Tool libraries
+pip install yfinance duckduckgo-search
 ````
 
-### 3\. Run the Agent
+### 3\. Environment Configuration
+
+You can set your API key directly in the terminal or inside the `crew_gemini.py` script.
+
+```bash
+export GEMINI_API_KEY="your_google_api_key_here"
+```
+
+-----
+
+## 🚀 Usage
+
+### Running the Week 1 Agent (Raw Loop)
+
+*Note: Requires a local LLM running on localhost:1234 (e.g., LM Studio).*
 
 ```bash
 python agent.py
 ```
 
-## 🧠 How It Works (The Logic)
+  * **Try asking:** "Calculate 50 \* 12" or "What is the price of TATAMOTORS.NS?"
 
-This project avoids "magic" code. The logic flow is explicitly written in `agent.py`:
+### Running the Week 2 Crew (Gemini + CrewAI)
 
-1.  **System Instruction (The Job Description):**
-    We force the LLM to output **JSON only**. We give it specific schemas for when it wants to calculate, check stocks, or chat.
+```bash
+python crew_gemini.py
+```
 
-2.  **The Nervous System (Parsing):**
-    The script captures the LLM's raw text response and uses `json.loads()` to convert it into a Python dictionary.
+  * **Observation:** Watch the terminal to see the `Senior Stock Researcher` autonomously switch between Python code (price) and Web Search (news) before handing off to the Analyst.
 
-3.  **The Routing Layer:**
-    A simple `if/elif` block checks the `tool` key in the JSON:
+-----
 
-      * If `tool == "calculator"` → Run `eval()`.
-      * If `tool == "stock_price"` → Run `yfinance`.
-      * If `tool == "none"` → Print the reply.
+## 🧠 Key Learnings
 
-## 🧪 Example Usage
+1.  **Tool Resilience:** An agent is only as good as its tools. We learned to make the `StockPriceTool` "smart" (handling `.NS` vs `.BO` suffixes automatically) so the agent doesn't crash on bad data.
+2.  **Context Windows Matter:** We migrated from local Llama 3B (which struggled with complex instructions) to **Gemini 2.0 Flash**, which handles massive system prompts with ease.
+3.  **Structured Output:** Forcing the LLM to speak JSON (Week 1) is the fundamental trick that makes all Agentic AI possible.
 
-Once the script is running, try these inputs:
+## 🔜 Future Roadmap (Week 3)
 
-| Intent | Input Query | Agent Action |
-| :--- | :--- | :--- |
-| **Math** | "Calculate 150 divided by 5." | Extracts "150/5", calculates result, prints `30.0`. |
-| **Stocks** | "What is the price of TATAMOTORS.NS?" | Calls Yahoo Finance API, returns live INR price. |
-| **Chat** | "What is your purpose?" | Returns a text response explaining it is an AI assistant. |
+  * **Human-in-the-Loop:** Pausing execution to ask the user for clarification (e.g., "Did you mean Tata Steel or Tata Power?").
+  * **Memory:** Allowing the agent to remember context across different sessions.
 
-## ⚠️ Important Notes
-
-  * **JSON Fragility:** Since we are parsing raw text, the model *must* output valid JSON. We use `temperature=0` to make the model as deterministic as possible to prevent syntax errors.
-  * **Stock Tickers:** For Indian stocks, you often need the `.NS` (NSE) or `.BO` (BSE) suffix (e.g., `RELIANCE.NS`) for `yfinance` to find them.
-
-## 🔜 What's Next (Week 2)
-
-The manual `if/elif` loop is great for understanding, but hard to scale.
-**Week 2** involves moving to **CrewAI**, where we will build a team of agents (Researcher + Analyst) that can collaborate and pass information automatically.
+<!-- end list -->
 
 ```
+
+[CrewAI Tutorial | Agentic AI Tutorial](https://www.youtube.com/watch?v=G42J2MSKyc8)
+This video is relevant because it covers the transition from basic agent concepts to building a full project in CrewAI, mirroring your Week 1 to Week 2 progression.
+
+
+http://googleusercontent.com/youtube_content/0
 ```
