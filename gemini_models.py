@@ -2,8 +2,8 @@ import os
 import google.generativeai as genai
 
 # 1. Setup
-os.environ["GEMINI_API_KEY"] = "AIzaSyAW3FPivjMndcNCC3Yu309GrXRsG0UUBQ8"
-genai.configure(api_key=os.environ["AIzaSyAW3FPivjMndcNCC3Yu309GrXRsG0UUBQ8"])
+os.environ["GEMINI_API_KEY"] = "your_key"
+genai.configure(api_key=os.environ["your_key"])
 
 # 2. Ask Google for the list
 print("Fetching available models...")
