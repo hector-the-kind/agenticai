@@ -9,7 +9,7 @@ from langchain_community.tools import DuckDuckGoSearchRun
 # 🛡️ THE HYBRID ARCHITECTURE (Best for Free Tier)
 # =========================================================================
 # 1. BRAIN: Google Gemini Flash (Stable, High Limits)
-os.environ["GEMINI_API_KEY"] = "AIzaSyAW3FPivjMndcNCC3Yu309GrXRsG0UUBQ8"
+os.environ["GEMINI_API_KEY"] = "your_key"
 
 llm = LLM(
     model="gemini/gemini-flash-latest",  # Updated to valid model name
