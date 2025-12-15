@@ -14,7 +14,7 @@ from langchain_community.tools import DuckDuckGoSearchRun
 
 # 1. API KEY SETUP
 # os.environ["GEMINI_API_KEY"] = "..." # <--- Disabled to prevent quota errors
-MY_GROQ_API_KEY = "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"
+MY_GROQ_API_KEY = "your_key"
 os.environ["GROQ_API_KEY"] = MY_GROQ_API_KEY
 
 # 2. THE BRAIN (LLM)
