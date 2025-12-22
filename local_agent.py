@@ -2,7 +2,7 @@ import os
 from langchain_ollama import ChatOllama
 from langchain_community.tools import DuckDuckGoSearchRun
 from langchain_core.messages import HumanMessage, SystemMessage
-from langgraph.prebuilt import create_react_agent
+from langchain.agents import create_agent
 
 # ===============================================================================
 # 🏠 LOCAL SETUP (0$ Cost, No 429 Errors)
@@ -22,10 +22,10 @@ llm = ChatOllama(
 search_tool = DuckDuckGoSearchRun()
 tools = [search_tool]
 
-# 3. THE AGENT (LangGraph)
-# create_react_agent is a pre-built wrapper that sets up the "Loop":
+# 3. THE AGENT
+# create_agent is a pre-built wrapper that sets up the "Loop":
 # Thought -> Action -> Observation -> Response
-agent_executor = create_react_agent(llm, tools)
+agent_executor = create_agent(llm, tools)
 
 # ===============================================================================
 # 🏃‍♂️ EXECUTION LOOP
@@ -42,11 +42,12 @@ def run_local_agent(user_query):
         # The agent returns the full list of messages at each step.
         # We just want to see the last thing that happened.
         last_message = step["messages"][-1]
-        
+
         # If it's a Tool Call (The agent wants to search)
-        if last_message.tool_calls:
-            print(f"🔎 DECISION: Need to search for: {last_message.tool_calls[0]['args']}")
-            
+        tool_calls = getattr(last_message, "tool_calls", None)
+        if tool_calls:
+            print(f"🔎 DECISION: Need to search for: {tool_calls[0]['args']}")
+
         # If it's the Final Answer
         elif last_message.content and not isinstance(last_message, HumanMessage):
             print(f"🤖 ANSWER: {last_message.content}")
